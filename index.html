@@ -122,11 +122,27 @@ function render(){
  else html=moduleView(active);
  $('#content').innerHTML=html;
 }
+function normModuleName(value){
+ return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+}
 function initTabs(){
  const groups=groupRecords(),names=Object.keys(groups),tabs=[['Resumen','Resumen']];
+ // Omitir pestañas auxiliares y duplicadas que no forman parte del panel ejecutivo.
+ const excluded=new Set(['modulo','dotacion','compras','calidadqaqc','inputsreportesemanal']);
  const preferred=['Precom / Com','Punch List','Restricciones','Línea 23 kV','SDI','Calidad','Compras','Dotación PEM'];
- preferred.forEach(n=>{if(groups[n])tabs.push([n,n==='Precom / Com'?'Pruebas PEM':n])});
- names.filter(n=>!preferred.includes(n)).forEach(n=>tabs.push([n,n]));
+ const used=new Set();
+ preferred.forEach(n=>{
+  const match=names.find(x=>normModuleName(x)===normModuleName(n));
+  if(match&&!excluded.has(normModuleName(match))&&!used.has(normModuleName(match))){
+   tabs.push([match,n==='Precom / Com'?'Pruebas PEM':n]);used.add(normModuleName(match));
+  }
+ });
+ names.forEach(n=>{
+  const key=normModuleName(n);
+  if(excluded.has(key)||used.has(key))return;
+  // Evitar que variantes solo por mayúsculas o signos creen pestañas repetidas.
+  tabs.push([n,n]);used.add(key);
+ });
  if(rowsFor('Series').length)tabs.push(['Series','Series']);
  $('#tabs').innerHTML=tabs.map(([id,label],i)=>`<button data-tab="${esc(id)}" class="${i===0?'active':''}">${esc(label)}</button>`).join('');
  document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{active=b.dataset.tab;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));render()}));
