@@ -1,10 +1,17 @@
 import { getStore } from "@netlify/blobs";
 import { randomBytes } from "node:crypto";
 
+const cors = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type",
+  "Access-Control-Max-Age": "86400"
+};
 const json = (body, status=200) => new Response(JSON.stringify(body), {
-  status, headers: { "Content-Type":"application/json", "Cache-Control":"no-store" }
+  status, headers: { ...cors, "Content-Type":"application/json", "Cache-Control":"no-store" }
 });
 export default async (req) => {
+  if (req.method === "OPTIONS") return new Response(null, { status:204, headers:cors });
   if (req.method !== "POST") return json({error:"Method not allowed"},405);
   try {
     const body = await req.json();
