@@ -5,67 +5,143 @@
 <meta name="theme-color" content="#171b20">
 <title>Planta Ejecutiva GPRO · Visor</title>
 <style>
-:root{color-scheme:dark;--bg:#171b20;--panel:#22282e;--panel2:#2b3239;--line:#414a53;--text:#f4f6f8;--muted:#aeb8c1;--orange:#ef6a35;--orange2:#ff9a70;--green:#43b581}
+:root{color-scheme:dark;--bg:#171b20;--panel:#22282e;--panel2:#2b3239;--line:#414a53;--text:#f4f6f8;--muted:#aeb8c1;--orange:#ef6a35;--orange2:#ff9a70;--green:#43b581;--red:#d95b5b;--yellow:#e5aa43}
 *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#303940 0,transparent 38%),var(--bg);color:var(--text);font:14px/1.5 Inter,Segoe UI,Arial,sans-serif}
-header{position:sticky;top:0;z-index:3;background:#1c2228ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
-.wrap{max-width:1440px;margin:auto;padding:18px 24px}.brand{display:flex;align-items:center;gap:13px}.mark{width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,var(--orange2),#d84d20);display:grid;place-items:center;font-weight:900;color:#171b20;font-size:17px}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--orange2);font-weight:800}.brand h1{font-size:19px;margin:1px 0 0}.sub{color:var(--muted);font-size:12px}
-main{max-width:1440px;margin:auto;padding:24px}.status{display:flex;align-items:center;gap:9px;color:var(--muted);margin:0 0 18px}.dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
-nav{display:flex;gap:8px;overflow:auto;padding-bottom:12px;border-bottom:1px solid var(--line)}
-nav button,.action{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:9px;padding:10px 16px;font-weight:700;cursor:pointer;white-space:nowrap}
+header{position:sticky;top:0;z-index:5;background:#1c2228ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.wrap{max-width:1500px;margin:auto;padding:16px 24px}.brand{display:flex;align-items:center;gap:13px}.mark{width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,var(--orange2),#d84d20);display:grid;place-items:center;font-weight:900;color:#171b20;font-size:17px}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--orange2);font-weight:800}.brand h1{font-size:19px;margin:1px 0 0}.sub{color:var(--muted);font-size:12px}
+main{max-width:1500px;margin:auto;padding:22px 24px}.status{display:flex;align-items:center;gap:9px;color:var(--muted);margin:0 0 15px;flex-wrap:wrap}.dot{width:8px;height:8px;border-radius:50%;background:var(--green)}.report-head{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin:12px 0 22px}.kicker{color:var(--orange2);font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}.report-head h2{font-size:clamp(25px,3vw,36px);line-height:1.1;margin:5px 0}.report-head p{color:var(--muted);margin:4px 0}.datebox{text-align:right;color:var(--muted)}.datebox strong{display:block;color:var(--text);font-size:20px}
+nav{display:flex;gap:7px;overflow:auto;padding:0 0 12px;border-bottom:1px solid var(--line);scrollbar-width:thin}
+nav button,.action{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:9px;padding:10px 15px;font-weight:700;cursor:pointer;white-space:nowrap}
 nav button.active{background:var(--orange);border-color:var(--orange);color:#171b20}
-.panel{margin-top:18px;background:linear-gradient(145deg,#252c32,#20262c);border:1px solid var(--line);border-radius:16px;padding:22px;min-height:260px}
-.panel h2{font-size:20px;margin:0 0 4px}.hint{color:var(--muted);margin:0 0 18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.tile{background:#303840;border:1px solid #48525c;border-radius:12px;padding:15px;min-width:0}.tile small{color:#bac4cc;display:block;margin-bottom:5px}.tile strong{font-size:22px;overflow-wrap:anywhere}
-.tablewrap{overflow:auto;margin-top:14px;border:1px solid var(--line);border-radius:10px}table{border-collapse:collapse;width:100%;min-width:480px}th,td{text-align:left;padding:9px 11px;border-bottom:1px solid #3b444c;white-space:nowrap}th{background:#39434c;color:#fff;position:sticky;top:0}td{color:#e7ebef}
-.empty{padding:28px;text-align:center;color:var(--muted)}.empty b{display:block;color:var(--text);font-size:17px;margin-bottom:5px}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin:20px 0 12px}.section-head h3{margin:0;font-size:19px}.section-head p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:14px 0 18px}.kpi{position:relative;overflow:hidden;background:linear-gradient(145deg,#303840,#252c32);border:1px solid #48525c;border-radius:13px;padding:15px 16px;min-width:0}.kpi:before{content:"";position:absolute;left:0;right:0;top:0;height:4px;background:linear-gradient(90deg,var(--orange),var(--orange2))}.kpi .label{color:#c5cdd4;font-size:12px;min-height:34px}.kpi strong{display:block;font-size:clamp(22px,2.4vw,30px);line-height:1.15;margin:7px 0 5px;overflow-wrap:anywhere}.kpi small{color:var(--muted);font-size:11px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px;margin-top:14px}.card{background:linear-gradient(145deg,#252c32,#20262c);border:1px solid var(--line);border-radius:15px;padding:18px;min-width:0}.card h3{margin:0 0 4px;font-size:16px}.muted{color:var(--muted)}.barrow{display:grid;grid-template-columns:minmax(120px,1.1fr) minmax(100px,2fr) 54px;gap:10px;align-items:center;margin:13px 0}.barlabel{font-size:12px;color:#d9dfe4}.track{height:11px;background:#414a53;border-radius:20px;overflow:hidden;border:1px solid #59636d}.fill{height:100%;border-radius:20px;background:linear-gradient(90deg,#d9502b,var(--orange2))}.barvalue{text-align:right;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.tablewrap{overflow:auto;margin-top:12px;border:1px solid var(--line);border-radius:10px}table{border-collapse:collapse;width:100%;min-width:560px}th,td{text-align:left;padding:9px 11px;border-bottom:1px solid #3b444c;vertical-align:top}th{background:#39434c;color:#fff;position:sticky;top:0;font-size:12px}td{color:#e7ebef;font-size:12px}tbody tr:nth-child(even){background:#ffffff06}
+.pill{display:inline-block;border-radius:20px;padding:3px 8px;font-size:10px;font-weight:800;background:#3a444d;color:#e5ebef}.pill.ok{background:#155c4a;color:#b8f2dd}.pill.warn{background:#74531e;color:#ffe0a0}.pill.bad{background:#71363c;color:#ffd0d0}
+.empty{padding:30px;text-align:center;color:var(--muted)}.empty b{display:block;color:var(--text);font-size:17px;margin-bottom:5px}.error{border-color:#8c4938}
 footer{color:#84919c;text-align:center;padding:25px;font-size:11px}
-.error{border-color:#8c4938;color:#ffd3c6}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0}
-@media(max-width:650px){.wrap{padding:13px 15px}main{padding:16px 12px}.brand h1{font-size:16px}.panel{padding:15px;border-radius:12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{padding:12px}.tile strong{font-size:19px}}
+@media(max-width:700px){.wrap{padding:12px 14px}main{padding:16px 12px}.brand h1{font-size:16px}.report-head{margin:10px 0 16px}.datebox{text-align:left}.kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.kpi{padding:12px}.kpi strong{font-size:22px}.cards{grid-template-columns:1fr}.card{padding:14px}.barrow{grid-template-columns:minmax(95px,1fr) minmax(70px,1.5fr) 48px;gap:7px}.barlabel{font-size:11px}nav button{padding:9px 12px}}
 </style></head>
 <body>
 <header><div class="wrap brand"><div class="mark">G</div><div><div class="eyebrow">PLANTA DEMOSTRATIVA</div><h1>Panel Ejecutivo GPRO</h1><div class="sub">Visor de informes · Solo lectura</div></div></div></header>
 <main>
-<div class="status"><span class="dot"></span><span id="status">Esperando un informe compartido</span></div>
-<nav id="tabs" aria-label="Módulos"><button class="active" data-tab="Resumen">Resumen</button><button data-tab="PEM">PEM</button><button data-tab="SDI">SDI</button><button data-tab="Compras">Compras</button></nav>
-<section class="panel" id="content"><div class="empty"><b>Informe no disponible</b>Abre esta página desde un enlace de informe GPRO válido.</div></section>
+<div class="status"><span class="dot"></span><span id="status">Esperando informe compartido</span><span id="moduleCount" class="pill" hidden></span></div>
+<div class="report-head"><div><div class="kicker">Informe ejecutivo · Planta demostrativa</div><h2 id="reportTitle">Panel ejecutivo PEM</h2><p id="reportSub">Lixiviación de sulfuros y Línea 23 kV · Codelco – División Radomiro Tomic</p></div><div class="datebox">Fecha de reporte<strong id="reportDate">—</strong></div></div>
+<nav id="tabs" aria-label="Módulos"><button class="active" data-tab="Resumen">Resumen</button></nav>
+<section id="content"></section>
 </main><footer>PLANTA DEMOSTRATIVA · GPRO · Vista de consulta</footer>
 <script>
-const $=s=>document.querySelector(s);let report=null,active='Resumen';
+const $=s=>document.querySelector(s);let report=null,active='Resumen',sheetRows={};
 function decode64(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
 async function readPayload(){
  const raw=location.hash.slice(1);if(!raw)throw Error('El enlace no contiene datos.');
- // Envelope v1.<key>.<iv+ciphertext>, AES-GCM; the key is in the URL fragment only.
  const p=raw.split('.');if(p.length!==3||p[0]!=='v1')throw Error('Formato de enlace no reconocido.');
- const keyBytes=decode64(p[1]),packed=decode64(p[2]);if(packed.length<29)throw Error('Datos incompletos.');
- const iv=packed.slice(0,12),cipher=packed.slice(12);
- const key=await crypto.subtle.importKey('raw',keyBytes,{name:'AES-GCM'},false,['decrypt']);
- const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,cipher);
- return JSON.parse(new TextDecoder().decode(clear));
+ const keyBytes=decode64(p[1]),id=p[2];if(!/^[a-zA-Z0-9_-]{12,80}$/.test(id))throw Error('Identificador de publicación inválido.');
+ const response=await fetch('/.netlify/functions/report?id='+encodeURIComponent(id));
+ if(!response.ok)throw Error('No se encontró el informe publicado (HTTP '+response.status+').');
+ const result=await response.json(),packed=decode64(result.data);if(packed.length<29)throw Error('Datos incompletos.');
+ const iv=packed.slice(0,12),cipher=packed.slice(12),key=await crypto.subtle.importKey('raw',keyBytes,{name:'AES-GCM'},false,['decrypt']);
+ const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,cipher);return JSON.parse(new TextDecoder().decode(clear));
 }
+function colNum(s){let n=0;for(const c of s)n=n*26+c.charCodeAt(0)-64;return n-1}
+function toRows(sheet){
+ if(!sheet||Array.isArray(sheet))return Array.isArray(sheet)?sheet:[];
+ const map=new Map();for(const [addr,val] of Object.entries(sheet)){const m=/^([A-Z]+)(\d+)$/.exec(addr);if(!m)continue;const r=+m[2]-1,c=colNum(m[1]);if(!map.has(r))map.set(r,[]);map.get(r)[c]=val}
+ return [...map.entries()].sort((a,b)=>a[0]-b[0]).map(x=>x[1]||[]);
+}
+function rowsFor(name){return sheetRows[name]||[]}
+function records(){
+ const rows=rowsFor('Datos');if(!rows.length)return [];
+ const headers=rows[0]||[];return rows.slice(1).filter(r=>r&&r.some(v=>v!==undefined&&v!==null&&v!=='')).map(r=>Object.fromEntries(headers.map((h,i)=>[String(h||('Col '+(i+1))),r[i]])));
+}
+function valOf(rec){return rec['Valor']}
+function isPct(rec){const k=String(rec['Indicador']||'').toLowerCase();return k.includes('%')||k.includes('avance')||k.includes('respondido')||k.includes('cumplimiento')||k.includes('menor avance')||k.includes('cierre doc')}
+function fmt(v,rec){
+ if(v===null||v===undefined||v==='')return '—';
+ if(typeof v==='number'){if(isPct(rec)&&v>=0&&v<=1.001)return (v*100).toLocaleString('es-CL',{maximumFractionDigits:1})+'%';return v.toLocaleString('es-CL',{maximumFractionDigits:2})}
+ return String(v);
+}
+function groupRecords(){const g={};for(const r of records()){const m=String(r['Módulo']||'Otros');(g[m]??=[]).push(r)}return g}
+function chooseKpis(rs){
+ const preferred=['% Avance físico','Avance Precom','Avance COM','% Avance general','% Avance de cierre','% Cumplimiento respuesta','Total SDI emitidas','Pendientes','Pruebas ejecutadas','Universo aplicable (pruebas)','Total observaciones','Cerradas','Pendientes con atraso','Ítems pendientes'];
+ const chosen=[];for(const p of preferred){const x=rs.find(r=>String(r['Indicador']).toLowerCase()===p.toLowerCase());if(x&&!chosen.includes(x))chosen.push(x)}
+ for(const r of rs){if(chosen.length>=4)break;if(!chosen.includes(r)&&typeof valOf(r)==='number')chosen.push(r)}
+ return chosen.slice(0,4);
+}
+function kpiHTML(r){let v=valOf(r),pct=isPct(r)&&typeof v==='number'&&v>=0&&v<=1.001;return `<article class="kpi"><div class="label">${esc(r['Indicador'])}</div><strong>${esc(fmt(v,r))}</strong><small>${esc(r['Estado vínculo']||r['Archivo fuente']||'Indicador reportado')}</small></article>`}
 function esc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function fmt(v){if(v===null||v===undefined)return '—';if(typeof v==='object')return JSON.stringify(v);return String(v)}
-function objTable(obj){
- const rows=Object.entries(obj||{});if(!rows.length)return '<div class="empty">No hay registros en este apartado.</div>';
- return '<div class="tablewrap"><table><thead><tr><th>Campo</th><th>Valor</th></tr></thead><tbody>'+rows.map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+esc(fmt(v))+'</td></tr>').join('')+'</tbody></table></div>';
+function tableHTML(headers,rows){
+ if(!rows.length)return '<div class="empty">No hay registros para mostrar.</div>';
+ return '<div class="tablewrap"><table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+headers.map(h=>'<td>'+esc(r[h]??'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+}
+function pctBars(rs){
+ const candidates=rs.filter(r=>isPct(r)&&typeof valOf(r)==='number'&&valOf(r)>=0&&valOf(r)<=1.001);
+ if(!candidates.length)return '';
+ return '<div class="card"><h3>Indicadores de avance</h3><p class="muted">Porcentaje informado al corte del reporte.</p>'+candidates.slice(0,10).map(r=>{let p=Math.max(0,Math.min(100,valOf(r)*100));return `<div class="barrow"><div class="barlabel">${esc(r['Indicador'])}</div><div class="track"><div class="fill" style="width:${p}%"></div></div><div class="barvalue">${p.toLocaleString('es-CL',{maximumFractionDigits:1})}%</div></div>`}).join('')+'</div>';
+}
+function seriesSections(){
+ const rows=rowsFor('Series'),sections=[];let current=null,header=null;
+ for(const row of rows){const first=row?.find(v=>v!==undefined&&v!==null&&v!=='');if(typeof first==='string'&&/^\s*\d+\s*[\.\)]/.test(first)){if(current)sections.push(current);current={title:first,headers:[],data:[]};header=null;continue}
+  if(!current)continue;
+  if(!header&&row?.filter(v=>v!==undefined&&v!==null&&v!=='').length>1){header=row.map(v=>v==null?'':String(v));current.headers=header;continue}
+  if(header&&row?.some(v=>v!==undefined&&v!==null&&v!=='')){const o={};header.forEach((h,i)=>{if(h)o[h]=row[i]??''});if(Object.values(o).some(v=>v!==''))current.data.push(o)}
+ }
+ if(current)sections.push(current);return sections;
+}
+function summary(){
+ const groups=groupRecords(),all=records(),kpis=[];
+ for(const m of ['Precom / Com','Punch List','Línea 23 kV','SDI','Restricciones','Compras']){const rs=groups[m];if(rs){for(const r of chooseKpis(rs)){if(kpis.length<12)kpis.push(r)}}}
+ const bars=all.filter(r=>isPct(r)&&typeof valOf(r)==='number'&&valOf(r)>=0&&valOf(r)<=1.001).slice(0,8);
+ let html='<div class="section-head"><div><h3>Indicadores principales</h3><p>Resumen de los módulos incluidos en la publicación.</p></div></div>';
+ html+='<div class="kpis">'+(kpis.length?kpis.map(kpiHTML).join(''):'<div class="empty">No se encontraron indicadores en la hoja Datos.</div>')+'</div>';
+ let barHtml='';
+ if(bars.length){
+  const barItems=bars.map(r=>{const p=Math.max(0,Math.min(100,valOf(r)*100));return `<div class="barrow"><div class="barlabel">${esc(r['Módulo'])} · ${esc(r['Indicador'])}</div><div class="track"><div class="fill" style="width:${p}%"></div></div><div class="barvalue">${p.toLocaleString('es-CL',{maximumFractionDigits:1})}%</div></div>`}).join('');
+  barHtml='<div class="card"><h3>Avance por frente</h3><p class="muted">Indicadores porcentuales disponibles.</p>'+barItems+'</div>';
+ }
+ const sourceRows=all.filter(r=>r['Estado vínculo']).slice(0,12).map(r=>({'Módulo':r['Módulo'],'Indicador':r['Indicador'],'Estado vínculo':r['Estado vínculo']}));
+ html+='<div class="cards">'+barHtml+'<div class="card"><h3>Estado de fuentes</h3><p class="muted">Trazabilidad de los datos publicados.</p>'+tableHTML(['Módulo','Indicador','Estado vínculo'],sourceRows)+'</div></div>';
+ return html;
+}
+function moduleView(name){
+ const rs=groupRecords()[name]||[];let html=`<div class="section-head"><div><h3>${esc(name)}</h3><p>${rs.length} indicadores registrados · Vista de consulta</p></div></div>`;
+ html+='<div class="kpis">'+chooseKpis(rs).map(kpiHTML).join('')+'</div>';
+ html+='<div class="cards">'+pctBars(rs)+'</div>';
+ html+='<div class="section-head"><div><h3>Detalle de indicadores</h3><p>Valores y trazabilidad disponibles en la hoja Datos.</p></div></div>';
+ html+=tableHTML(['Indicador','Valor','Estado vínculo','Archivo fuente'],rs.map(r=>({'Indicador':r['Indicador'],'Valor':fmt(valOf(r),r),'Estado vínculo':r['Estado vínculo'],'Archivo fuente':r['Archivo fuente']})));
+ return html;
+}
+function seriesView(){
+ const sections=seriesSections();if(!sections.length)return '<div class="empty"><b>Series no disponibles</b>La publicación no contiene una estructura de series reconocible.</div>';
+ return '<div class="section-head"><div><h3>Series y gráficos de respaldo</h3><p>Tablas de origen utilizadas por el panel ejecutivo.</p></div></div>'+sections.map(s=>`<div class="card" style="margin:14px 0"><h3>${esc(s.title)}</h3>${tableHTML(s.headers,s.data)}</div>`).join('');
 }
 function render(){
- const data=report||{};const names=['PEM','SDI','Compras'].filter(k=>data[k]);
- $('#status').textContent='Informe cargado · Solo lectura';
- const keys=Object.keys(data);let html='';
- if(active==='Resumen'){
-  html='<h2>Resumen del informe</h2><p class="hint">Módulos incluidos en esta publicación.</p><div class="grid">'+(names.length?names.map(n=>'<div class="tile"><small>Módulo disponible</small><strong>'+n+'</strong><small>Datos recibidos correctamente</small></div>').join(''):'<div class="empty">No se identificaron módulos compatibles.</div>')+'</div>';
- }else{
-  const mod=data[active];
-  html='<h2>'+active+'</h2><p class="hint">Contenido recibido en la publicación · '+(mod?'Datos de solo lectura':'Módulo no incluido en este informe')+'</p>';
-  if(!mod)html+='<div class="empty">Este informe no contiene datos de '+active+'.</div>';
-  else if(typeof mod==='object'){
-   const sheets=Object.entries(mod);
-   html+='<div class="grid">'+sheets.map(([k,v])=>'<div class="tile"><small>Sección / hoja</small><strong>'+esc(k)+'</strong><small>'+((v&&typeof v==='object')?Object.keys(v).length+' campos':'Dato disponible')+'</small></div>').join('')+'</div>';
-   sheets.forEach(([k,v])=>{html+='<h3>'+esc(k)+'</h3>';html+=objTable(v&&typeof v==='object'?v:{Valor:v})});
-  }else html+=objTable({Valor:mod});
- }
+ const groups=groupRecords();let html='';
+ if(active==='Resumen')html=summary();
+ else if(active==='Series')html=seriesView();
+ else html=moduleView(active);
  $('#content').innerHTML=html;
 }
-document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{active=b.dataset.tab;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));render()}));
-(async()=>{try{report=await readPayload();render()}catch(e){$('#status').textContent='No se pudo abrir el informe';$('#status').style.color='#ffad98';$('#content').classList.add('error');$('#content').innerHTML='<div class="empty"><b>Enlace no válido o incompleto</b>'+esc(e.message)+'<br>Solicita al emisor un nuevo enlace de publicación.</div>'}})();
+function initTabs(){
+ const groups=groupRecords(),names=Object.keys(groups),tabs=[['Resumen','Resumen']];
+ const preferred=['Precom / Com','Punch List','Restricciones','Línea 23 kV','SDI','Calidad','Compras','Dotación PEM'];
+ preferred.forEach(n=>{if(groups[n])tabs.push([n,n==='Precom / Com'?'Pruebas PEM':n])});
+ names.filter(n=>!preferred.includes(n)).forEach(n=>tabs.push([n,n]));
+ if(rowsFor('Series').length)tabs.push(['Series','Series']);
+ $('#tabs').innerHTML=tabs.map(([id,label],i)=>`<button data-tab="${esc(id)}" class="${i===0?'active':''}">${esc(label)}</button>`).join('');
+ document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{active=b.dataset.tab;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));render()}));
+}
+function reportDate(){
+ const r=records().find(x=>String(x['Indicador']).toLowerCase().includes('fecha de corte')||String(x['Indicador']).toLowerCase()==='fecha reporte');
+ return r?fmt(valOf(r),r):'—';
+}
+function start(){
+ sheetRows={};for(const [k,v] of Object.entries(report||{})){if(k==='PEM'&&v&&typeof v==='object'){for(const [sn,sv] of Object.entries(v))sheetRows[sn]=toRows(sv)}}
+ if(!sheetRows.Datos){throw Error('El informe no incluye la hoja Datos.')}
+ $('#reportDate').textContent=reportDate();$('#status').textContent='Informe cargado · Datos cifrados · Solo lectura';
+ $('#moduleCount').hidden=false;$('#moduleCount').textContent=Object.keys(groupRecords()).length+' módulos';
+ initTabs();render();
+}
+function showError(e){$('#status').textContent='No se pudo abrir el informe';$('#status').style.color='#ffad98';$('#content').classList.add('error');$('#content').innerHTML='<div class="empty"><b>Enlace no válido o incompleto</b>'+esc(e.message)+'<br>Solicita al emisor un nuevo enlace de publicación.</div>'}
+(async()=>{try{report=await readPayload();start()}catch(e){showError(e)}})();
 </script></body></html>
