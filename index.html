@@ -116,36 +116,47 @@ function seriesView(){
  return '<div class="section-head"><div><h3>Series y gráficos de respaldo</h3><p>Tablas de origen utilizadas por el panel ejecutivo.</p></div></div>'+sections.map(s=>`<div class="card" style="margin:14px 0"><h3>${esc(s.title)}</h3>${tableHTML(s.headers,s.data)}</div>`).join('');
 }
 function render(){
- const groups=groupRecords();let html='';
- if(active==='Resumen')html=summary();
- else if(active==='Series')html=seriesView();
+ let html='';
+ const kind=(window.gproTabKinds||{})[active]||'module';
+ if(kind==='summary'||active==='Resumen')html=summary();
+ else if(kind==='sources'||active==='Fuentes')html=seriesView();
  else html=moduleView(active);
  $('#content').innerHTML=html;
 }
 function normModuleName(value){
- return String(value||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]/g,'');
 }
 function initTabs(){
- const groups=groupRecords(),names=Object.keys(groups),tabs=[['Resumen','Resumen']];
- // Omitir pestañas auxiliares y duplicadas que no forman parte del panel ejecutivo.
- const excluded=new Set(['modulo','dotacion','compras','calidadqaqc','inputsreportesemanal']);
- const preferred=['Precom / Com','Punch List','Restricciones','Línea 23 kV','SDI','Calidad','Compras','Dotación PEM'];
- const used=new Set();
- preferred.forEach(n=>{
-  const match=names.find(x=>normModuleName(x)===normModuleName(n));
-  if(match&&!excluded.has(normModuleName(match))&&!used.has(normModuleName(match))){
-   tabs.push([match,n==='Precom / Com'?'Pruebas PEM':n]);used.add(normModuleName(match));
+ const groups=groupRecords();
+ // Estructura fija, alineada con las diez pestañas de la Planta Ejecutiva.
+ // El segundo valor es el nombre visible; el tercero identifica el módulo del Excel.
+ const tabs=[
+  {label:'Resumen',type:'summary'},
+  {label:'Pruebas',module:['Precom / Com','Pruebas','Pruebas PEM','Precomisionamiento / Comisionamiento']},
+  {label:'Punch List',module:['Punch List']},
+  {label:'Restricciones',module:['Restricciones']},
+  {label:'Línea 23 kV',module:['Línea 23 kV','Linea 23 kV']},
+  {label:'SDI',module:['SDI']},
+  {label:'Calidad QA/QC',module:['Calidad QA/QC','Calidad','QA/QC']},
+  {label:'Compras',module:['Compras']},
+  {label:'Decisiones',module:['Decisiones']},
+  {label:'Fuentes',type:'sources'}
+ ];
+ const names=Object.keys(groups);
+ tabs.forEach((t,i)=>{
+  if(t.module){
+   const wanted=t.module.map(normModuleName);
+   t.source=names.find(n=>wanted.includes(normModuleName(n)))||t.module[0];
   }
  });
- names.forEach(n=>{
-  const key=normModuleName(n);
-  if(excluded.has(key)||used.has(key))return;
-  // Evitar que variantes solo por mayúsculas o signos creen pestañas repetidas.
-  tabs.push([n,n]);used.add(key);
- });
- if(rowsFor('Series').length)tabs.push(['Series','Series']);
- $('#tabs').innerHTML=tabs.map(([id,label],i)=>`<button data-tab="${esc(id)}" class="${i===0?'active':''}">${esc(label)}</button>`).join('');
- document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{active=b.dataset.tab;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));render()}));
+ $('#tabs').innerHTML=tabs.map((t,i)=>`<button data-tab="${esc(t.type==='summary'?'Resumen':t.type==='sources'?'Fuentes':t.source)}" data-kind="${t.type||'module'}" class="${i===0?'active':''}">${esc(t.label)}</button>`).join('');
+ document.querySelectorAll('#tabs button').forEach(b=>b.addEventListener('click',()=>{
+  active=b.dataset.tab;
+  document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('active',x===b));
+  render();
+ }));
+ // Mantener el tipo de pestaña seleccionado para Resumen y Fuentes.
+ window.gproTabKinds=Object.fromEntries(tabs.map(t=>[t.type==='summary'?'Resumen':t.type==='sources'?'Fuentes':t.source,t.type||'module']));
 }
 function reportDate(){
  const r=records().find(x=>String(x['Indicador']).toLowerCase().includes('fecha de corte')||String(x['Indicador']).toLowerCase()==='fecha reporte');
