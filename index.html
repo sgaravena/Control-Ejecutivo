@@ -126,10 +126,10 @@ function initTabs(){
  const groups=groupRecords(),names=Object.keys(groups),tabs=[['Resumen','Resumen']];
  const preferred=['Precom / Com','Punch List','Restricciones','Línea 23 kV','SDI','Calidad','Compras','Dotación PEM'];
  preferred.forEach(n=>{if(groups[n])tabs.push([n,n==='Precom / Com'?'Pruebas PEM':n])});
- names.filter(n=>!preferred.includes(n)).forEach(n=>{
-const k=n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-if(k==='modulo'||k==='dotacion')return;
-tabs.push([n,k.includes('dotacion de personal')?'Dotación de Personal':n]);
+names.filter(n=>!preferred.includes(n)).forEach(n=>{
+  const k=n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\s()/_-]/g,'');
+  if(['modulo','dotacion','compras','calidadqaqc'].includes(k)||k.startsWith('inputsreportesemanal'))return;
+  tabs.push([n,k.includes('dotaciondepersonal')?'Dotación de Personal':n]);
 });
  if(rowsFor('Series').length)tabs.push(['Series','Series']);
  $('#tabs').innerHTML=tabs.map(([id,label],i)=>`<button data-tab="${esc(id)}" class="${i===0?'active':''}">${esc(label)}</button>`).join('');
