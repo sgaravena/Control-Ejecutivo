@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#171b20">
+<title>Planta Ejecutiva GPRO · Visor</title>
+<style>
+:root{color-scheme:dark;--bg:#171b20;--panel:#22282e;--panel2:#2b3239;--line:#414a53;--text:#f4f6f8;--muted:#aeb8c1;--orange:#ef6a35;--orange2:#ff9a70;--green:#43b581}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#303940 0,transparent 38%),var(--bg);color:var(--text);font:14px/1.5 Inter,Segoe UI,Arial,sans-serif}
+header{position:sticky;top:0;z-index:3;background:#1c2228ed;backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.wrap{max-width:1440px;margin:auto;padding:18px 24px}.brand{display:flex;align-items:center;gap:13px}.mark{width:42px;height:42px;border-radius:12px;background:linear-gradient(145deg,var(--orange2),#d84d20);display:grid;place-items:center;font-weight:900;color:#171b20;font-size:17px}.eyebrow{font-size:10px;letter-spacing:2px;color:var(--orange2);font-weight:800}.brand h1{font-size:19px;margin:1px 0 0}.sub{color:var(--muted);font-size:12px}
+main{max-width:1440px;margin:auto;padding:24px}.status{display:flex;align-items:center;gap:9px;color:var(--muted);margin:0 0 18px}.dot{width:8px;height:8px;border-radius:50%;background:var(--green)}
+nav{display:flex;gap:8px;overflow:auto;padding-bottom:12px;border-bottom:1px solid var(--line)}
+nav button,.action{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:9px;padding:10px 16px;font-weight:700;cursor:pointer;white-space:nowrap}
+nav button.active{background:var(--orange);border-color:var(--orange);color:#171b20}
+.panel{margin-top:18px;background:linear-gradient(145deg,#252c32,#20262c);border:1px solid var(--line);border-radius:16px;padding:22px;min-height:260px}
+.panel h2{font-size:20px;margin:0 0 4px}.hint{color:var(--muted);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.tile{background:#303840;border:1px solid #48525c;border-radius:12px;padding:15px;min-width:0}.tile small{color:#bac4cc;display:block;margin-bottom:5px}.tile strong{font-size:22px;overflow-wrap:anywhere}
+.tablewrap{overflow:auto;margin-top:14px;border:1px solid var(--line);border-radius:10px}table{border-collapse:collapse;width:100%;min-width:480px}th,td{text-align:left;padding:9px 11px;border-bottom:1px solid #3b444c;white-space:nowrap}th{background:#39434c;color:#fff;position:sticky;top:0}td{color:#e7ebef}
+.empty{padding:28px;text-align:center;color:var(--muted)}.empty b{display:block;color:var(--text);font-size:17px;margin-bottom:5px}
+footer{color:#84919c;text-align:center;padding:25px;font-size:11px}
+.error{border-color:#8c4938;color:#ffd3c6}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:16px 0}
+@media(max-width:650px){.wrap{padding:13px 15px}main{padding:16px 12px}.brand h1{font-size:16px}.panel{padding:15px;border-radius:12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tile{padding:12px}.tile strong{font-size:19px}}
+</style></head>
+<body>
+<header><div class="wrap brand"><div class="mark">G</div><div><div class="eyebrow">PLANTA DEMOSTRATIVA</div><h1>Panel Ejecutivo GPRO</h1><div class="sub">Visor de informes · Solo lectura</div></div></div></header>
+<main>
+<div class="status"><span class="dot"></span><span id="status">Esperando un informe compartido</span></div>
+<nav id="tabs" aria-label="Módulos"><button class="active" data-tab="Resumen">Resumen</button><button data-tab="PEM">PEM</button><button data-tab="SDI">SDI</button><button data-tab="Compras">Compras</button></nav>
+<section class="panel" id="content"><div class="empty"><b>Informe no disponible</b>Abre esta página desde un enlace de informe GPRO válido.</div></section>
+</main><footer>PLANTA DEMOSTRATIVA · GPRO · Vista de consulta</footer>
+<script>
+const $=s=>document.querySelector(s);let report=null,active='Resumen';
+function decode64(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const b=atob(s),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+async function readPayload(){
+ const raw=location.hash.slice(1);if(!raw)throw Error('El enlace no contiene datos.');
+ // Envelope v1.<key>.<iv+ciphertext>, AES-GCM; the key is in the URL fragment only.
+ const p=raw.split('.');if(p.length!==3||p[0]!=='v1')throw Error('Formato de enlace no reconocido.');
+ const keyBytes=decode64(p[1]),packed=decode64(p[2]);if(packed.length<29)throw Error('Datos incompletos.');
+ const iv=packed.slice(0,12),cipher=packed.slice(12);
+ const key=await crypto.subtle.importKey('raw',keyBytes,{name:'AES-GCM'},false,['decrypt']);
+ const clear=await crypto.subtle.decrypt({name:'AES-GCM',iv},key,cipher);
+ return JSON.parse(new TextDecoder().decode(clear));
+}
+function esc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function fmt(v){if(v===null||v===undefined)return '—';if(typeof v==='object')return JSON.stringify(v);return String(v)}
+function objTable(obj){
+ const rows=Object.entries(obj||{});if(!rows.length)return '<div class="empty">No hay registros en este apartado.</div>';
+ return '<div class="tablewrap"><table><thead><tr><th>Campo</th><th>Valor</th></tr></thead><tbody>'+rows.map(([k,v])=>'<tr><td>'+esc(k)+'</td><td>'+esc(fmt(v))+'</td></tr>').join('')+'</tbody></table></div>';
+}
+function render(){
+ const data=report||{};const names=['PEM','SDI','Compras'].filter(k=>data[k]);
+ $('#status').textContent='Informe cargado · Solo lectura';
+ const keys=Object.keys(data);let html='';
+ if(active==='Resumen'){
+  html='<h2>Resumen del informe</h2><p class="hint">Módulos incluidos en esta publicación.</p><div class="grid">'+(names.length?names.map(n=>'<div class="tile"><small>Módulo disponible</small><strong>'+n+'</strong><small>Datos recibidos correctamente</small></div>').join(''):'<div class="empty">No se identificaron módulos compatibles.</div>')+'</div>';
+ }else{
+  const mod=data[active];
+  html='<h2>'+active+'</h2><p class="hint">Contenido recibido en la publicación · '+(mod?'Datos de solo lectura':'Módulo no incluido en este informe')+'</p>';
+  if(!mod)html+='<div class="empty">Este informe no contiene datos de '+active+'.</div>';
+  else if(typeof mod==='object'){
+   const sheets=Object.entries(mod);
+   html+='<div class="grid">'+sheets.map(([k,v])=>'<div class="tile"><small>Sección / hoja</small><strong>'+esc(k)+'</strong><small>'+((v&&typeof v==='object')?Object.keys(v).length+' campos':'Dato disponible')+'</small></div>').join('')+'</div>';
+   sheets.forEach(([k,v])=>{html+='<h3>'+esc(k)+'</h3>';html+=objTable(v&&typeof v==='object'?v:{Valor:v})});
+  }else html+=objTable({Valor:mod});
+ }
+ $('#content').innerHTML=html;
+}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>{active=b.dataset.tab;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));render()}));
+(async()=>{try{report=await readPayload();render()}catch(e){$('#status').textContent='No se pudo abrir el informe';$('#status').style.color='#ffad98';$('#content').classList.add('error');$('#content').innerHTML='<div class="empty"><b>Enlace no válido o incompleto</b>'+esc(e.message)+'<br>Solicita al emisor un nuevo enlace de publicación.</div>'}})();
+</script></body></html>
