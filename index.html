@@ -55,30 +55,18 @@ function records(){
  const headers=rows[0]||[];return rows.slice(1).filter(r=>r&&r.some(v=>v!==undefined&&v!==null&&v!=='')).map(r=>Object.fromEntries(headers.map((h,i)=>[String(h||('Col '+(i+1))),r[i]])));
 }
 function valOf(rec){return rec['Valor']}
-function isPct(rec){const k=String(rec['Indicador']||'').toLowerCase();return k.includes('%')||k.includes('avance')||k.includes('respondido')||k.includes('cumplimiento')||k.includes('menor avance')||k.includes('cierre doc')}
-function fmt(v,rec){
- if(v===null||v===undefined||v==='')return '—';
- if(typeof v==='number'){if(isPct(rec)&&v>=0&&v<=1.001)return (v*100).toLocaleString('es-CL',{maximumFractionDigits:1})+'%';return v.toLocaleString('es-CL',{maximumFractionDigits:2})}
- return String(v);
-}
-function groupRecords(){const g={};for(const r of records()){const m=String(r['Módulo']||'Otros');(g[m]??=[]).push(r)}return g}
-function chooseKpis(rs){
- const preferred=['% Avance físico','Avance Precom','Avance COM','% Avance general','% Avance de cierre','% Cumplimiento respuesta','Total SDI emitidas','Pendientes','Pruebas ejecutadas','Universo aplicable (pruebas)','Total observaciones','Cerradas','Pendientes con atraso','Ítems pendientes'];
- const chosen=[];for(const p of preferred){const x=rs.find(r=>String(r['Indicador']).toLowerCase()===p.toLowerCase());if(x&&!chosen.includes(x))chosen.push(x)}
- for(const r of rs){if(chosen.length>=4)break;if(!chosen.includes(r)&&typeof valOf(r)==='number')chosen.push(r)}
- return chosen.slice(0,4);
-}
-function kpiHTML(r){let v=valOf(r),pct=isPct(r)&&typeof v==='number'&&v>=0&&v<=1.001;return `<article class="kpi"><div class="label">${esc(r['Indicador'])}</div><strong>${esc(fmt(v,r))}</strong><small>${esc(r['Estado vínculo']||r['Archivo fuente']||'Indicador reportado')}</small></article>`}
+function isPct(rec){const k=String(rec['Indicador']||'').toLowerCase();return k.includes('%')||k.includes('avance')||k.includes('respondido')||k.includes('cumplimiento')||k.includes('cierre doc')||k.includes('protocolos sobre universo');}
+function fmt(v,rec){if(v===null||v===undefined||v==='')return '—';if(typeof v==='number'){if(isPct(rec)){const n=(v>=0&&v<=1.001)?v*100:v;return n.toLocaleString('es-CL',{maximumFractionDigits:1})+'%';}return v.toLocaleString('es-CL',{maximumFractionDigits:1});}return String(v);}
+function groupRecords(){const g={};for(const r of records()){const m=String(r['Módulo']||'Otros');(g[m]??=[]).push(r)}return g;}
+function chooseKpis(rs){const preferred=['% Avance físico','Avance Precom','Avance COM','% Avance general','% Avance de cierre','% Cumplimiento respuesta','Total SDI emitidas','Pendientes','Pruebas ejecutadas','Total observaciones','Cerradas','Ítems pendientes','SOL únicas'];const chosen=[];for(const p of preferred){const x=rs.find(r=>String(r['Indicador']).toLowerCase()===p.toLowerCase());if(x&&!chosen.includes(x))chosen.push(x)}for(const r of rs){if(chosen.length>=4)break;if(!chosen.includes(r)&&typeof valOf(r)==='number'&&!isPct(r))chosen.push(r)}return chosen.slice(0,4);}
+function kpiHTML(r,label){return `<article class="kpi"><div class="label">${esc(label||r['Indicador'])}</div><strong>${esc(fmt(valOf(r),r))}</strong><small>${esc(r['Estado vínculo']||r['Archivo fuente']||'Indicador reportado')}</small></article>`}
 function esc(x){return String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function tableHTML(headers,rows){
  if(!rows.length)return '<div class="empty">No hay registros para mostrar.</div>';
- return '<div class="tablewrap"><table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+headers.map(h=>'<td>'+esc(r[h]??'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
+ const cell=(v,h)=>{if(typeof v==='number'&&/(%|avance|cumplimiento|respondid|cierre)/i.test(String(h))){const n=(v>=0&&v<=1.001)?v*100:v;return n.toLocaleString('es-CL',{maximumFractionDigits:1})+'%'}if(typeof v==='number')return v.toLocaleString('es-CL',{maximumFractionDigits:1});return v??'—'};
+ return '<div class="tablewrap"><table><thead><tr>'+headers.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+headers.map(h=>'<td>'+esc(cell(r[h],h))+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 }
-function pctBars(rs){
- const candidates=rs.filter(r=>isPct(r)&&typeof valOf(r)==='number'&&valOf(r)>=0&&valOf(r)<=1.001);
- if(!candidates.length)return '';
- return '<div class="card"><h3>Indicadores de avance</h3><p class="muted">Porcentaje informado al corte del reporte.</p>'+candidates.slice(0,10).map(r=>{let p=Math.max(0,Math.min(100,valOf(r)*100));return `<div class="barrow"><div class="barlabel">${esc(r['Indicador'])}</div><div class="track"><div class="fill" style="width:${p}%"></div></div><div class="barvalue">${p.toLocaleString('es-CL',{maximumFractionDigits:1})}%</div></div>`}).join('')+'</div>';
-}
+function pctBars(rs){const candidates=rs.filter(r=>isPct(r)&&typeof valOf(r)==='number');if(!candidates.length)return '';return '<div class="card"><h3>Indicadores porcentuales</h3><p class="muted">Porcentaje informado al corte del reporte.</p>'+candidates.slice(0,10).map(r=>{const v=valOf(r),p=Math.max(0,Math.min(100,v<=1.001?v*100:v));return `<div class="barrow"><div class="barlabel">${esc(r['Indicador'])}</div><div class="track"><div class="fill" style="width:${p}%"></div></div><div class="barvalue">${p.toLocaleString('es-CL',{maximumFractionDigits:1})}%</div></div>`}).join('')+'</div>'; }
 function seriesSections(){
  const rows=rowsFor('Series'),sections=[];let current=null,header=null;
  for(const row of rows){const first=row?.find(v=>v!==undefined&&v!==null&&v!=='');if(typeof first==='string'&&/^\s*\d+\s*[\.\)]/.test(first)){if(current)sections.push(current);current={title:first,headers:[],data:[]};header=null;continue}
@@ -88,28 +76,8 @@ function seriesSections(){
  }
  if(current)sections.push(current);return sections;
 }
-function summary(){
- const groups=groupRecords(),all=records(),kpis=[];
- for(const m of ['Precom / Com','Punch List','Línea 23 kV','SDI','Restricciones','Compras']){const rs=groups[m];if(rs){for(const r of chooseKpis(rs)){if(kpis.length<6)kpis.push(r)}}}
- const bars=all.filter(r=>isPct(r)&&typeof valOf(r)==='number'&&valOf(r)>=0&&valOf(r)<=1.001).slice(0,8);
- let html='<div class="section-head"><div><h3>Indicadores principales</h3><p>Resumen de los módulos incluidos en la publicación.</p></div></div>';
- html+='<div class="kpis">'+(kpis.length?kpis.map(kpiHTML).join(''):'<div class="empty">No se encontraron indicadores en la hoja Datos.</div>')+'</div>';
- let barHtml='';
- if(bars.length){
-  const barItems=bars.map(r=>{const p=Math.max(0,Math.min(100,valOf(r)*100));return `<div class="barrow"><div class="barlabel">${esc(r['Módulo'])} · ${esc(r['Indicador'])}</div><div class="track"><div class="fill" style="width:${p}%"></div></div><div class="barvalue">${p.toLocaleString('es-CL',{maximumFractionDigits:1})}%</div></div>`}).join('');
-  barHtml='<div class="card"><h3>Avance por frente</h3><p class="muted">Indicadores porcentuales disponibles.</p>'+barItems+'</div>';
- }
- const sourceRows=all.filter(r=>r['Estado vínculo']).slice(0,12).map(r=>({'Módulo':r['Módulo'],'Indicador':r['Indicador'],'Estado vínculo':r['Estado vínculo']}));
- html+='<div class="cards">'+barHtml+'<div class="card"><h3>Estado de fuentes</h3><p class="muted">Trazabilidad de los datos publicados.</p>'+tableHTML(['Módulo','Indicador','Estado vínculo'],sourceRows)+'</div></div>';
- return html;
-}
-function moduleView(name){
- const rs=groupRecords()[name]||[];let html=`<div class="section-head"><div><h3>${esc(name)}</h3><p>${rs.length} indicadores registrados · Vista de consulta</p></div></div>`;
- html+='<div class="kpis">'+chooseKpis(rs).map(kpiHTML).join('')+'</div>';
- html+='<div class="cards">'+pctBars(rs)+'</div>';
- if(!rs.length) html+='<div class="empty"><b>Indicadores no disponibles</b>No se encontraron datos publicados para esta pestaña.</div>';
- return html;
-}
+function summary(){const specs=[['Precom / Com','% Avance físico','% Avance Físico Pruebas'],['Punch List','% Avance de cierre','% Avance de cierre PL'],['Punch List','Pendientes','Punch Pendientes'],['Línea 23 kV','% Avance general','% Avance Línea 23 kV']];const g=groupRecords();const cards=specs.map(([m,i,l])=>{const r=(g[m]||[]).find(x=>String(x['Indicador']).toLowerCase()===i.toLowerCase());return r?kpiHTML(r,l):''}).join('');let html='<div class="section-head"><div><h3>Estado general del proyecto</h3><p>Indicadores ejecutivos prioritarios para gerencia y administración de contrato.</p></div></div><div class="kpis">'+cards+'</div>';const alertSpecs=[['Punch List','P1 pendientes','Punch List P1 pendientes'],['Restricciones','P1 abiertas','Restricciones P1 abiertas'],['Restricciones','Abiertas sin responsable','Restricciones sin responsable'],['Precom / Com','Ejecutadas sin protocolo','Pruebas ejecutadas sin protocolo'],['Compras','Pendientes sin autorizar','Ítems pendientes sin autorizar']];const alerts=alertSpecs.map(([m,i,l])=>{const r=(g[m]||[]).find(x=>String(x['Indicador']).toLowerCase()===i.toLowerCase());return r?`<div class="barrow"><div class="barlabel">${esc(l)}</div><div></div><div class="barvalue">${esc(fmt(valOf(r),r))}</div></div>`:''}).join('');html+='<div class="cards"><div class="card"><h3>Alertas y desviaciones</h3><p class="muted">Aspectos que requieren seguimiento.</p>'+alerts+'</div></div>';return html;}
+function moduleView(name){const rs=groupRecords()[name]||[];let html=`<div class="section-head"><div><h3>${esc(name)}</h3><p>${rs.length} indicadores registrados · Vista ejecutiva</p></div></div>`;if(name==='Precom / Com'){const specs=[['% Avance físico','% Avance Físico Pruebas'],['Avance subsistema menor avance','Avance subsistema menor avance'],['Avance subsistema SS-3415-01-02','Avance subsistema mayor avance']];html+='<div class="kpis">'+specs.map(([i,l])=>{const r=rs.find(x=>String(x['Indicador']).toLowerCase()===i.toLowerCase());return r?kpiHTML(r,l):''}).join('')+'</div><div class="cards">'+pctBars(rs)+'</div>';}else if(name==='Compras'){const specs=[['SOL únicas','Total de solicitudes'],['Ítems registrados','Total de ítems registrados'],['Ítems pendientes','Ítems pendientes'],['% Ítems recibidos','% Ítems recibidos']];html+='<div class="kpis">'+specs.map(([i,l])=>{const r=rs.find(x=>String(x['Indicador']).toLowerCase()===i.toLowerCase());return r?kpiHTML(r,l):''}).join('')+'</div><div class="cards">'+pctBars(rs)+'</div>';}else if(name==='Decisiones'){const all=records(),req=all.find(r=>String(r['Módulo'])==='Reporte'&&String(r['Indicador']).toLowerCase()==='decisiones / apoyo requerido'),actions=all.filter(r=>String(r['Módulo'])==='Acción');html+='<div class="card"><h3>Decisiones y apoyo requerido</h3><p>'+esc(req?valOf(req):'No informado en el reporte')+'</p></div><div class="card"><h3>Acciones propuestas</h3>'+tableHTML(['Área','Acción propuesta'],actions.map(r=>({'Área':r['Indicador'],'Acción propuesta':valOf(r)})))+'</div>';}else{html+='<div class="kpis">'+chooseKpis(rs).map(kpiHTML).join('')+'</div><div class="cards">'+pctBars(rs)+'</div>';}if(!rs.length&&name!=='Decisiones')html+='<div class="empty"><b>Indicadores no disponibles</b>No se encontraron datos publicados para esta pestaña.</div>';return html;}
 function seriesView(){
  const sections=seriesSections();if(!sections.length)return '<div class="empty"><b>Series no disponibles</b>La publicación no contiene una estructura de series reconocible.</div>';
  return '<div class="section-head"><div><h3>Series y gráficos de respaldo</h3><p>Tablas de origen utilizadas por el panel ejecutivo.</p></div></div>'+sections.map(s=>`<div class="card" style="margin:14px 0"><h3>${esc(s.title)}</h3>${tableHTML(s.headers,s.data)}</div>`).join('');
