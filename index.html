@@ -41,7 +41,37 @@ function qualityView(){return cards([kpi('Protocolos requeridos',safeNum(d(57)),
 function purchasesView(){return cards([kpi('Total solicitudes',safeNum(d(126)),'SOL únicas'),kpi('Solicitudes con ítems pendientes',safeNum(d(127))),kpi('Ítems pendientes',safeNum(d(123))),kpi('Avance de recepción',safePct(d(124)))])+grid(section('Estado de recepción',bars([['Recibidos',d(122)],['Pendientes',d(123)]],false,false,colors[1])),section('Pendientes por especialidad',bars([['Eléctrica',d(131)],['Línea 23 kV',d(132)]],false,false,colors[0])))+section('Alertas de abastecimiento',cards([kpi('Pendientes sin autorizar',safeNum(d(130))),kpi('Pendientes > 30 días',safeNum(d(128))),kpi('Antigüedad máxima',safeNum(d(129)),'Días')]))}
 function decisionsView(){const req=String(d(111)||'').split('|').map(x=>x.trim()).filter(Boolean);return cards([kpi('Decisiones / apoyos requeridos',safeNum(req.length),'Registrados en el reporte'),kpi('Acciones propuestas',safeNum(7),'Seguimiento por frente'),kpi('Próximo hito',String(d(108)||'—'),String(d(109)||'Fecha por definir'))])+section('Decisiones y apoyos requeridos',items(req))+section('Acciones y responsables',table(['Frente','Acción propuesta'],rows(112,118,'BC','Datos')))+section('Prioridades para la administración',items(range(48,54).map(i=>a('R'+i))))}
 function ring(){let start=0,r=rows(29,32,'AB'),total=+d(73)||1,cs=['#ce4646','#eca12d','#597798','#078578'];return section('Estado de restricciones','<div class="row"><div class="ring" style="background:conic-gradient('+r.map(([n,v],i)=>{let x=start;start+=100*(+v||0)/total;return cs[i]+' '+x+'% '+start+'%'}).join(',')+')"><div><b class="big">'+num(d(75))+'</b><small>abiertas de '+d(73)+'</small></div></div><div class="grow" style="min-width:205px">'+r.map(([n,v],i)=>'<div class="row item"><span class="grow"><i class="dot" style="background:'+cs[i]+'"></i>'+esc(n)+'</span><b>'+num(v)+'</b></div>').join('')+'</div></div>','Corte al '+d(72)+' · '+d(81)+' vencidas de prioridad P1')}
-function overview(){const total=+d(57)||0,done=+d(58)||0,pending=+d(59)||0;return grid(section('Control de pruebas',cards([kpiPair('Universo de pruebas',safeNum(total),'100%','Total aplicable'),kpiPair('Ejecutadas',safeNum(done),total?pct(done/total):'—','Del universo'),kpiPair('Pendientes',safeNum(pending),total?pct(pending/total):'—','Del universo')])),section('Puesta en marcha',cards([kpi('Avance general',safePct(d(60))),kpi('Avance Precom',safePct(d(61))),kpi('Avance COM',safePct(d(62))])),section('Punch List y Línea 23 kV',cards([kpi('Cierre Punch List',safePct(d(43))),kpi('Punch pendientes',safeNum(d(42))),kpi('Avance Línea 23 kV',safePct(d(3)))])),section('SDI',cards([kpi('SDI emitidas',safeNum(d(21))),kpi('SDI respondidas',safeNum(d(22))),kpi('SDI pendientes',safeNum(d(27)))])),section('Compras',cards([kpi('Solicitudes pendientes',safeNum(d(127))),kpi('Ítems pendientes',safeNum(d(123))),kpi('Cierre de compras',safePct(d(124)),'Avance de recepción')])),ring())}
+function overview(){
+ const total=+d(57)||0,done=+d(58)||0,pending=+d(59)||0;
+ return grid(
+  section('Control de pruebas',cards([
+   kpiPair('Universo de pruebas',safeNum(total),'100%','Total aplicable'),
+   kpiPair('Ejecutadas',safeNum(done),total?pct(done/total):'—','Del universo'),
+   kpiPair('Pendientes',safeNum(pending),total?pct(pending/total):'—','Del universo')
+  ])),
+  section('Puesta en marcha',cards([
+   kpi('Avance general',safePct(d(60))),
+   kpi('Avance Precom',safePct(d(61))),
+   kpi('Avance COM',safePct(d(62)))
+  ])),
+  section('Punch List y Línea 23 kV',cards([
+   kpi('Cierre Punch List',safePct(d(43))),
+   kpi('Punch pendientes',safeNum(d(42))),
+   kpi('Avance Línea 23 kV',safePct(d(3)))
+  ])),
+  section('SDI',cards([
+   kpi('SDI emitidas',safeNum(d(21))),
+   kpi('SDI respondidas',safeNum(d(22))),
+   kpi('SDI pendientes',safeNum(d(27)))
+  ])),
+  section('Compras',cards([
+   kpi('Solicitudes pendientes',safeNum(d(127))),
+   kpi('Ítems pendientes',safeNum(d(123))),
+   kpi('Cierre de compras',safePct(d(124)),'Avance de recepción')
+  ])),
+  ring()
+ );
+}
 function dotacionView(){const rs=[94,95,98,99].map(i=>[d(i),val('Datos','D'+i)]),real=rs.reduce((n,r)=>n+(Number(r[0])||0),0),plan=rs.reduce((n,r)=>n+(Number(r[1])||0),0);return cards([kpi('Dotación real',safeNum(real),'Personas'),kpi('Dotación planificada',safeNum(plan),'Personas'),kpi('Condición del proyecto',String(d(102)||'—'),'Estado actual')])+section('Dotación por especialidad',table(['Especialidad','Real','Planificada'],rs.map((r,i)=>[['Construcción','PEM','Línea 23 kV','Indirectos'][i],r[0],r[1]]).concat([['TOTAL',real,plan]])))+note('Dotación informada en el Libro Maestro. Los valores se actualizan al publicar una nueva versión del archivo.')}
 function sourcesView(){return block('Vigencia de las fuentes',178,185,'ABCD')}
 function view(){return [overview,decisionsView,testView,punchView,restrictionsView,line23View,qualityView,sdiView,purchasesView,dotacionView,sourcesView][page]()}
