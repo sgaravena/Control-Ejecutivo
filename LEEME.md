@@ -1,23 +1,39 @@
-# Visor web GPRO — base de publicación
+# Visor Ejecutivo GPRO · PEM
 
-## Contenido
-- `index.html`: visor web adaptable a escritorio y celular.
-- `netlify.toml`: configuración mínima de publicación en Netlify.
+Visor web de consulta para los informes publicados desde la Planta Ejecutiva GPRO.
 
-## Publicar
-1. Inicia sesión en Netlify.
-2. Arrastra la carpeta `GPRO_Visor_Web` a Netlify Drop o despliega el sitio desde un repositorio.
-3. Netlify entregará una URL pública para el visor.
+## Estructura
+- `index.html`: interfaz ejecutiva responsive para escritorio y celular; 11 módulos.
+- `assets/logo-gpro.png`: identidad gráfica Due Diligence / GPRO.
+- `netlify/functions/publish.mjs`: recibe y almacena publicaciones cifradas.
+- `netlify/functions/report.mjs`: entrega el informe cifrado por identificador.
+- `netlify.toml`: configuración de publicación.
+- `package.json`: dependencia de Netlify Blobs.
 
-## Estado de esta entrega
-Esta es la base visual del visor y el lector de un sobre cifrado AES-GCM en el fragmento de URL:
-`#v1.<clave-base64url>.<iv+cifrado-base64url>`
+## Publicación
+El repositorio está conectado al sitio Netlify. Los cambios en `main` activan el despliegue automático.
+Sitio: https://fancy-peony-c8f381.netlify.app/
 
-Todavía no está conectada a una base de datos ni integrada con el botón de compartir de la aplicación local. Por lo tanto, no genera enlaces de informes reales por sí sola. La siguiente integración debe:
-- serializar los módulos seleccionados,
-- cifrar el JSON con AES-GCM,
-- almacenar el contenido en un servicio de almacenamiento con identificador corto,
-- construir el enlace de lectura con la clave en el fragmento,
-- aplicar expiración y revocación si el proveedor lo permite.
+## Uso
+1. Abrir la aplicación local Planta Ejecutiva GPRO.
+2. Cargar el Libro Maestro actualizado.
+3. Seleccionar **Publicar informe**.
+4. Compartir el enlace completo generado. El fragmento `#v1...` contiene la clave necesaria para descifrar el contenido en el navegador.
+5. El visor público es de solo lectura; no expone el Libro Maestro directamente.
 
-No publicar datos reales hasta completar esa integración y probar el flujo de punta a punta.
+## Seguridad y operación
+- El contenido del informe se cifra en el navegador con AES-GCM antes de enviarse.
+- La clave de descifrado viaja en el fragmento de la URL, que no se envía al servidor en solicitudes HTTP.
+- Netlify Blobs almacena el contenido cifrado.
+- Los informes no tienen expiración automática ni mecanismo de revocación configurado actualmente. Para retirar un informe, se debe implementar una política de eliminación de registros.
+- No compartir enlaces en canales públicos: cualquier persona que posea el enlace completo puede consultar el informe.
+
+## Revisión visual
+- Paleta GPRO naranja, negro, grafito y grises suaves.
+- Superficies de contenido en gris claro para reducir el exceso de blanco.
+- Encabezado con logo y texto centrados en móviles.
+- Navegación horizontal desplazable en pantallas pequeñas.
+- Tablas con desplazamiento horizontal cuando el ancho no permite mostrarlas completas.
+
+## Validación
+Revisar en escritorio y celular un enlace real recién publicado, además de probar el enlace raíz sin informe y un enlace inválido.
