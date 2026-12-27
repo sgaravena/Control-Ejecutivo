@@ -71,6 +71,42 @@
   .status{font-size:11px}
   .heading .sub{font-size:11px}
 }
+
+/* Ajuste visual final: reducir superficies blancas y reforzar jerarquía GPRO */
+:root{
+ --canvas:#D2D5D7;
+ --panel:#ECEFF1;
+ --card:#F8F9F9;
+ --line:#D2D7DA;
+ --zebra:#F0F2F3;
+ --teal:#078578;
+}
+body{background:var(--canvas)}
+section{
+ background:var(--panel);
+ border:1px solid var(--line);
+ box-shadow:0 3px 12px rgba(18,18,18,.055);
+}
+.card{
+ background:var(--card);
+ border:1px solid #D9DEE1;
+ box-shadow:0 2px 7px rgba(18,18,18,.045);
+}
+.card .big{color:#17191B}
+nav{border-bottom-color:#BFC5C9}
+nav button:not(.on):hover{background:#E6E9EB}
+.scroll{border-color:#D0D5D8}
+th{background:#303234}
+tbody tr:nth-child(even){background:#ECEEEF}
+tr:hover{background:#FBE9E1}
+.track{background:#D9DDE0}
+.note{background:#F8E9E1;border-left-color:var(--o)}
+.item{border-bottom-color:#D4D9DC}
+footer{border-top-color:#BFC5C9}
+@media(max-width:760px){
+ section{padding:17px;border-radius:11px}
+ .card{background:#F9FAFA}
+}
 </style></head><body>
 <header><div class="wrap"><img class="brand-logo" src="/assets/logo-gpro.png" alt="Due Diligence · GPRO Gerencia de Proyectos"><div><div class="eyebrow">PLANTA DEMOSTRATIVA · GPRO</div><h1>Visor Ejecutivo PEM</h1><small>Precomisionamiento · Comisionamiento · Puesta en Marcha</small></div></div></header>
 <main><div class="status"><i></i><span id="status">Abriendo informe seguro…</span><span id="sourceStatus"></span></div><div id="head" class="heading"></div><nav id="nav"></nav><div id="body"></div></main><footer>PLANTA DEMOSTRATIVA · GPRO · INFORME EJECUTIVO · VISTA DE CONSULTA</footer>
