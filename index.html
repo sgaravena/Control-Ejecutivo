@@ -28,6 +28,49 @@
   header h1{font-size:21px}
   header small{font-size:10.5px}
 }
+
+/* Jerarquía y alineación del encabezado en teléfonos */
+@media(max-width:760px){
+  header .wrap{
+    display:flex; flex-direction:column; align-items:center;
+    justify-content:center; text-align:center;
+    padding:18px 16px 20px; gap:10px;
+  }
+  header .brand-logo{
+    display:block; width:min(300px,82vw); max-width:100%;
+    max-height:62px; height:auto; margin:0 auto 2px;
+  }
+  header .wrap>div{
+    width:100%; text-align:center; display:flex;
+    flex-direction:column; align-items:center; gap:4px;
+  }
+  header .eyebrow{font-size:11px; line-height:1.35; letter-spacing:1.35px}
+  header h1{font-size:clamp(22px,6vw,27px); line-height:1.15; margin:0}
+  header small{font-size:12px; line-height:1.45; max-width:34ch; margin:2px auto 0}
+  main{padding-top:14px}
+  .status{display:flex; flex-wrap:wrap; justify-content:center; align-items:center;
+    text-align:center; gap:5px 8px; line-height:1.5; margin:0 auto 14px}
+  .status i{flex:0 0 8px}
+  .heading{display:flex; flex-direction:column; align-items:center;
+    text-align:center; gap:10px; margin:8px 0 16px}
+  .heading .grow{width:100%; flex:none}
+  .heading .eyebrow{font-size:10px; letter-spacing:1.25px; line-height:1.5}
+  .heading h1{font-size:clamp(23px,6.4vw,29px); line-height:1.15; margin:3px 0 5px}
+  .heading .sub{font-size:12px; line-height:1.45; max-width:42ch; margin:0 auto}
+  .heading .date{width:100%; min-width:0; text-align:center;
+    padding:8px 12px; border-top:1px solid var(--silver); margin-top:2px}
+  .heading .date small{font-size:11px; margin:0 auto 2px}
+  .heading .date strong{font-size:17px}
+}
+@media(max-width:420px){
+  header .wrap{padding:16px 14px 18px; gap:8px}
+  header .brand-logo{width:min(280px,84vw); max-height:56px}
+  header .eyebrow{font-size:10px; letter-spacing:1.15px}
+  header h1{font-size:23px}
+  header small{font-size:11px; max-width:32ch}
+  .status{font-size:11px}
+  .heading .sub{font-size:11px}
+}
 </style></head><body>
 <header><div class="wrap"><img class="brand-logo" src="/assets/logo-gpro.png" alt="Due Diligence · GPRO Gerencia de Proyectos"><div><div class="eyebrow">PLANTA DEMOSTRATIVA · GPRO</div><h1>Visor Ejecutivo PEM</h1><small>Precomisionamiento · Comisionamiento · Puesta en Marcha</small></div></div></header>
 <main><div class="status"><i></i><span id="status">Abriendo informe seguro…</span><span id="sourceStatus"></span></div><div id="head" class="heading"></div><nav id="nav"></nav><div id="body"></div></main><footer>PLANTA DEMOSTRATIVA · GPRO · INFORME EJECUTIVO · VISTA DE CONSULTA</footer>
