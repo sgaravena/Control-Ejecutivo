@@ -8,6 +8,19 @@
 <header><div class="wrap"><div class="brandmark">G</div><div><div class="eyebrow">PLANTA DEMOSTRATIVA · GPRO</div><h1>Visor Ejecutivo PEM</h1><small>Precomisionamiento · Comisionamiento · Puesta en Marcha</small></div></div></header>
 <main><div class="status"><i></i><span id="status">Abriendo informe seguro…</span><span id="sourceStatus"></span></div><div id="head" class="heading"></div><nav id="nav"></nav><div id="body"></div></main><footer>PLANTA DEMOSTRATIVA · GPRO · INFORME EJECUTIVO · VISTA DE CONSULTA</footer>
 <script>
+/* Diagnóstico visible: evita que la pantalla quede indefinidamente en estado de carga
+   cuando se abre la URL raíz sin un enlace de informe publicado. */
+window.setTimeout(function(){
+ const status=document.getElementById('status');
+ if(status && status.textContent.indexOf('Abriendo informe seguro')!==-1){
+  status.textContent='Falta el enlace del informe publicado';
+  status.style.color='#b42318';
+  const body=document.getElementById('body');
+  if(body) body.innerHTML='<section><h2>Informe no seleccionado</h2><p>Esta es la dirección principal del visor. Para ver los indicadores, abre el enlace generado desde la opción de publicación de la Planta Ejecutiva local. Ese enlace incluye un identificador seguro al final de la dirección (<b>#v1…</b>).</p><small>Por seguridad, el visor público no carga ni expone el Libro Maestro por sí solo.</small></section>';
+ }
+},3500);
+</script>
+<script>
 const el=id=>document.getElementById(id),esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),num=x=>typeof x==='number'?x.toLocaleString('es-CL',{maximumFractionDigits:1}):x,pct=x=>typeof x==='number'?(x*100).toLocaleString('es-CL',{minimumFractionDigits:1,maximumFractionDigits:1})+'%':'s/d',fmt=x=>x==null||x===''?'—':typeof x==='number'&&x>0&&x<1?pct(x):num(x);
 const tabs=['Resumen','Decisiones','Pruebas','Punch List','Restricciones','Línea 23 kV','Calidad QA/QC','SDI','Compras','Dotación','Fuentes'];let w={},page=0;
 function val(sheet,cell){return w[sheet]?.[cell]}const s=a=>val('Series',a),d=i=>val('Datos','C'+i),a=c=>val('Dashboard',c),range=(i,j)=>Array.from({length:j-i+1},(_,k)=>i+k),rows=(i,j,cols,sheet='Series')=>range(i,j).map(r=>[...cols].map(c=>val(sheet,c+r)));
